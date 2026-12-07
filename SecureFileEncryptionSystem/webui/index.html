@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure File Encryption System — Java</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary: #334155;
+      --secondary-hover: #1e293b;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 42%, #f1f5f9 42.1%, #f1f5f9 100%);
+      color: var(--text);
+      padding: 28px 16px 48px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .header {
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(79, 70, 229, 0.25); border: 1px solid rgba(165, 180, 252, 0.35);
+      display: grid; place-items: center; color: #c7d2fe;
+    }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 3px 0 0; font-size: 13px; color: #cbd5e1; }
+
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .stat-pill strong { color: #fff; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px 0;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); background: rgba(226, 232, 240, 0.45); }
+    .tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      margin-bottom: -1px;
+      padding-bottom: 11px;
+    }
+
+    .card { padding: 24px; display: none; }
+    .card.active { display: block; }
+
+    .card-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+    .card-desc { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+
+    .input-group { display: flex; gap: 8px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    textarea { min-height: 88px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+
+    button.btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: none; padding: 10px 18px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    button.btn:active { transform: translateY(1px); }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-ghost {
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      padding: 8px 12px; font-size: 12.5px; white-space: nowrap;
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    .status {
+      margin-top: 16px; padding: 12px 14px; border-radius: 8px;
+      font-size: 13px; line-height: 1.5; white-space: pre-wrap; display: none;
+    }
+    .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+
+    .hash-box {
+      margin-top: 10px; display: none; align-items: center; gap: 8px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 12.5px;
+    }
+    .hash-box.show { display: flex; justify-content: space-between; }
+    .hash-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .b-encrypt { background: #e0e7ff; color: #3730a3; }
+    .b-decrypt { background: #f3e8ff; color: #6b21a8; }
+    .b-verify  { background: #ccfbf1; color: #115e59; }
+    .b-ok      { background: #d1fae5; color: #065f46; }
+    .b-fail    { background: #fee2e2; color: #991b1b; }
+    .b-thread  { background: #f1f5f9; color: #334155; font-family: ui-monospace, monospace; }
+    .empty-row { text-align: center; color: var(--muted); padding: 22px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Secure File Encryption System</h1>
+          <p>Core Java Micro Project &bull; AES-256-GCM &bull; PBKDF2 &bull; SHA-256 &bull; Multithreading</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Ops: <strong id="stat-ops">0</strong></div>
+        <div class="stat-pill">Processed: <strong id="stat-bytes">0 B</strong></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('single', this)">Single File</button>
+        <button class="tab" onclick="showTab('folder', this)">Folder (Multithreaded)</button>
+        <button class="tab" onclick="showTab('verify', this)">Verify (SHA-256)</button>
+        <button class="tab" onclick="showTab('history', this); loadHistory();">History &amp; Undo</button>
+      </div>
+
+      <!-- Single File -->
+      <div id="single" class="card active">
+        <h2 class="card-title">Encrypt or Decrypt a File</h2>
+        <p class="card-desc">Uses AES-256-GCM authenticated encryption with a random salt and nonce per file.</p>
+
+        <div class="field">
+          <label>Input File Path</label>
+          <input id="s-in" placeholder="e.g. /home/kotresh/notes.txt" />
+        </div>
+
+        <div class="field">
+          <label>Output File Path (optional — leave blank to encrypt/decrypt original file)</label>
+          <div class="input-group">
+            <input id="s-out" placeholder="Leave blank for in-place, or enter new output path" />
+            <button type="button" class="btn btn-ghost" onclick="suggestOutput()">Auto Path</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password (minimum 8 characters)</label>
+          <div class="input-group">
+            <input id="s-pwd" type="password" placeholder="Enter secret password" />
+            <button type="button" class="btn btn-ghost" onclick="togglePwd('s-pwd', this)">Show</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" onclick="runSingle('ENCRYPT', this)">Encrypt File</button>
+          <button class="btn btn-secondary" onclick="runSingle('DECRYPT', this)">Decrypt File</button>
+        </div>
+
+        <div id="s-status" class="status"></div>
+        <div id="s-hash-box" class="hash-box">
+          <span class="hash-text" id="s-hash-text"></span>
+          <button type="button" class="btn btn-ghost" onclick="copyText('s-hash-text', this)">Copy SHA-256</button>
+        </div>
+      </div>
+
+      <!-- Folder -->
+      <div id="folder" class="card">
+        <h2 class="card-title">Multithreaded Folder Encryption / Decryption</h2>
+        <p class="card-desc">Spawns a separate <code>BatchCryptoThread</code> worker per file in the folder to process concurrently in-place.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Folder Path</label>
+            <input id="f-path" placeholder="e.g. /home/kotresh/my_folder" />
+          </div>
+          <div class="field">
+            <label>Operation</label>
+            <select id="f-op">
+              <option value="ENCRYPT">ENCRYPT</option>
+              <option value="DECRYPT">DECRYPT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password (minimum 8 characters)</label>
+          <div class="input-group">
+            <input id="f-pwd" type="password" placeholder="Enter folder password" />
+            <button type="button" class="btn btn-ghost" onclick="togglePwd('f-pwd', this)">Show</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" onclick="runFolder(this)">Run Folder Threads</button>
+        </div>
+
+        <div id="f-status" class="status"></div>
+        <div id="f-table-wrap" class="table-wrap" style="display:none">
+          <table>
+            <thead>
+              <tr><th>File</th><th>Worker Thread</th><th>Status</th><th>Size</th><th>Time</th><th>Message</th></tr>
+            </thead>
+            <tbody id="f-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Verify -->
+      <div id="verify" class="card">
+        <h2 class="card-title">SHA-256 File Integrity Verification</h2>
+        <p class="card-desc">Compute a file's SHA-256 digest or verify it against a known expected hash.</p>
+
+        <div class="field">
+          <label>Target File Path</label>
+          <input id="v-file" placeholder="e.g. /home/kotresh/notes.txt" />
+        </div>
+
+        <div class="field">
+          <label>Expected SHA-256 Hash (optional — leave blank to compute only)</label>
+          <input id="v-hash" placeholder="64-character hexadecimal SHA-256" />
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" onclick="runVerify(this)">Compute / Verify SHA-256</button>
+        </div>
+
+        <div id="v-status" class="status"></div>
+        <div id="v-hash-box" class="hash-box">
+          <span class="hash-text" id="v-hash-text"></span>
+          <button type="button" class="btn btn-ghost" onclick="copyText('v-hash-text', this)">Copy SHA-256</button>
+        </div>
+      </div>
+
+      <!-- History & Undo -->
+      <div id="history" class="card">
+        <div class="row" style="margin-top:0; justify-content: space-between;">
+          <div>
+            <h2 class="card-title">Session History &amp; Stack Undo</h2>
+            <p class="card-desc" id="h-summary" style="margin-bottom:0;">Records: 0 | Total bytes: 0</p>
+          </div>
+          <div class="row" style="margin-top:0;">
+            <button class="btn btn-ghost" onclick="loadHistory()">Refresh</button>
+            <button class="btn btn-danger" onclick="undoLast()">Undo Last (Stack Pop)</button>
+          </div>
+        </div>
+
+        <div id="h-status" class="status"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Op</th><th>Input</th><th>Output</th><th>Size</th><th>Details</th></tr>
+            </thead>
+            <tbody id="h-body">
+              <tr><td colspan="6" class="empty-row">No operations recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function togglePwd(id, btn) {
+      const el = document.getElementById(id);
+      if (el.type === 'password') {
+        el.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        el.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function suggestOutput() {
+      const inp = document.getElementById('s-in').value.trim();
+      if (!inp) return;
+      const outEl = document.getElementById('s-out');
+      if (inp.endsWith('.sfe')) {
+        outEl.value = inp.slice(0, -4) + '.decrypted';
+      } else {
+        outEl.value = inp + '.sfe';
+      }
+    }
+
+    function copyText(spanId, btn) {
+      const text = document.getElementById(spanId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      });
+    }
+
+    function setStatus(id, ok, msg) {
+      const el = document.getElementById(id);
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+      el.textContent = msg;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function opBadge(type) {
+      const cls = type === 'ENCRYPT' ? 'b-encrypt' : (type === 'DECRYPT' ? 'b-decrypt' : 'b-verify');
+      return `<span class="badge ${cls}">${type}</span>`;
+    }
+
+    async function postForm(url, data) {
+      const body = new URLSearchParams(data).toString();
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      });
+      return res.json();
+    }
+
+    async function refreshStats() {
+      try {
+        const res = await fetch('/api/history');
+        const r = await res.json();
+        if (r.ok) {
+          document.getElementById('stat-ops').textContent = r.count;
+          document.getElementById('stat-bytes').textContent = formatBytes(r.totalBytes);
+        }
+      } catch (_) {}
+    }
+
+    async function runSingle(operation, btn) {
+      btn.disabled = true;
+      document.getElementById('s-hash-box').classList.remove('show');
+      try {
+        const r = await postForm('/api/crypto', {
+          operation,
+          inputPath: document.getElementById('s-in').value,
+          outputPath: document.getElementById('s-out').value,
+          password: document.getElementById('s-pwd').value
+        });
+        if (r.ok) {
+          setStatus('s-status', true, `${r.message}\nOutput: ${r.output}\nSize: ${formatBytes(r.size)}`);
+          document.getElementById('s-hash-text').textContent = r.sha256;
+          document.getElementById('s-hash-box').classList.add('show');
+          refreshStats();
+        } else {
+          setStatus('s-status', false, r.message);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runFolder(btn) {
+      btn.disabled = true;
+      try {
+        const r = await postForm('/api/folder', {
+          folderPath: document.getElementById('f-path').value,
+          operation: document.getElementById('f-op').value,
+          password: document.getElementById('f-pwd').value
+        });
+        const wrap = document.getElementById('f-table-wrap');
+        const tbody = document.getElementById('f-body');
+        tbody.innerHTML = '';
+        if (r.ok) {
+          setStatus('f-status', true, `Processed ${r.results.length} file(s) concurrently.`);
+          wrap.style.display = 'block';
+          r.results.forEach(item => {
+            const st = item.success
+              ? '<span class="badge b-ok">OK</span>'
+              : '<span class="badge b-fail">FAILED</span>';
+            tbody.innerHTML += `<tr>
+              <td>${item.file}</td>
+              <td><span class="badge b-thread">${item.thread}</span></td>
+              <td>${st}</td>
+              <td>${formatBytes(item.size)}</td>
+              <td>${item.durationMs} ms</td>
+              <td>${item.message}</td>
+            </tr>`;
+          });
+          refreshStats();
+        } else {
+          wrap.style.display = 'none';
+          setStatus('f-status', false, r.message);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runVerify(btn) {
+      btn.disabled = true;
+      document.getElementById('v-hash-box').classList.remove('show');
+      try {
+        const r = await postForm('/api/verify', {
+          filePath: document.getElementById('v-file').value,
+          expectedHash: document.getElementById('v-hash').value
+        });
+        if (r.ok) {
+          document.getElementById('v-hash').value = r.sha256;
+          setStatus('v-status', r.match !== false, r.message);
+          document.getElementById('v-hash-text').textContent = r.sha256;
+          document.getElementById('v-hash-box').classList.add('show');
+          refreshStats();
+        } else {
+          setStatus('v-status', false, r.message);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadHistory() {
+      const res = await fetch('/api/history');
+      const r = await res.json();
+      document.getElementById('stat-ops').textContent = r.count;
+      document.getElementById('stat-bytes').textContent = formatBytes(r.totalBytes);
+      document.getElementById('h-summary').textContent = `Records: ${r.count} | Total processed: ${formatBytes(r.totalBytes)}`;
+      const tbody = document.getElementById('h-body');
+      tbody.innerHTML = '';
+      if (!r.records.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No operations recorded yet.</td></tr>';
+        return;
+      }
+      r.records.forEach(rec => {
+        tbody.innerHTML += `<tr>
+          <td>${rec.time}</td>
+          <td>${opBadge(rec.type)}</td>
+          <td>${rec.input}</td>
+          <td>${rec.output || '—'}</td>
+          <td>${formatBytes(rec.size)}</td>
+          <td>${rec.details}</td>
+        </tr>`;
+      });
+    }
+
+    async function undoLast() {
+      const r = await postForm('/api/undo', {});
+      setStatus('h-status', r.ok, r.message);
+      loadHistory();
+    }
+
+    refreshStats();
+  </script>
+</body>
+</html>
