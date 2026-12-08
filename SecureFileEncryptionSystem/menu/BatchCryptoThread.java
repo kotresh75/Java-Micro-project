@@ -4,10 +4,10 @@ import java.util.Arrays;
 
 /**
  * Java Concepts Used:
- * - Multithreading (extends Thread) [IPCC #8]: Constructor calls super(name),
+ * - Multithreading (extends Thread) [Problem Statement #8]: Constructor calls super(name),
  *   starts the thread with start(), and executes encryption/decryption concurrently in run().
- * - Polymorphism [IPCC #4]: Uses CryptoOperation reference (FileEncryptor or FileDecryptor).
- * - Wrapper Classes & Autoboxing [IPCC #10]: Uses Boolean and Long for status, size, and duration.
+ * - Polymorphism [Problem Statement #4]: Uses CryptoOperation reference (FileEncryptor or FileDecryptor).
+ * - Wrapper Classes & Autoboxing [Problem Statement #10]: Uses Boolean and Long for status, size, and duration.
  */
 public class BatchCryptoThread extends Thread {
     private final File input;
@@ -19,6 +19,7 @@ public class BatchCryptoThread extends Thread {
     private String message = "";
     private Long fileSizeBytes = 0L;
     private Long durationMs = 0L;
+    private byte[] previousBytes;
 
     BatchCryptoThread(String threadName, File input, File output, char[] password, OperationType type) {
         super(threadName); // Call Thread base class constructor using super
@@ -35,6 +36,9 @@ public class BatchCryptoThread extends Thread {
         try {
             if (input.isFile()) {
                 fileSizeBytes = input.length();
+                try (java.io.FileInputStream in = new java.io.FileInputStream(input)) {
+                    previousBytes = in.readAllBytes();
+                }
             }
             CryptoOperation operation;
             if (type == OperationType.ENCRYPT) {
@@ -60,6 +64,7 @@ public class BatchCryptoThread extends Thread {
     public String getMessage() { return message; }
     public Long getFileSizeBytes() { return fileSizeBytes; }
     public Long getDurationMs() { return durationMs; }
+    public byte[] getPreviousBytes() { return previousBytes; }
 
     static BatchCryptoThread[] runFolder(
             File folder, char[] password, OperationType type) throws InterruptedException, IOException {

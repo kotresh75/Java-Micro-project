@@ -1,6 +1,6 @@
 # Secure File Encryption and Decryption System (Core Java)
 
-A Core Java micro-project for **IPCC (Point 11)** providing **AES-256-GCM** file encryption/decryption, **multithreaded folder processing**, **SHA-256 integrity verification**, and **Stack-based history & undo**.
+A Core Java micro-project for **Micro Project (Point 11)** providing **AES-256-GCM** file encryption/decryption, **multithreaded folder processing**, **SHA-256 integrity verification**, and **Stack-based history & undo**.
 
 Two standalone versions are included with no external dependencies:
 - **`SecureFileEncryptionSystem/menu/`** — Menu-driven console application (`Main.java`)
@@ -24,7 +24,7 @@ Two standalone versions are included with no external dependencies:
 Java/
 ├── .gitignore
 ├── README.md
-├── IPCC.md
+├── Problem Statement.md
 └── SecureFileEncryptionSystem/
     ├── menu/                         # Menu-driven console version
     │   ├── Main.java                 # Console menu + OperationType enum
@@ -48,7 +48,7 @@ Java/
 
 ---
 
-## Java / IPCC Concepts Covered
+## Java / Problem Statement Concepts Covered
 
 | Concept | Implementation |
 | --- | --- |

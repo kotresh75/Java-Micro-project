@@ -1,6 +1,9 @@
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -32,6 +35,7 @@ public class WebUI {
     public void start() throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/", this::handleIndex);
+        server.createContext("/api/browse", this::handleBrowse);
         server.createContext("/api/crypto", this::handleCrypto);
         server.createContext("/api/folder", this::handleFolder);
         server.createContext("/api/verify", this::handleVerify);
@@ -57,6 +61,46 @@ public class WebUI {
         ex.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(bytes);
+        }
+    }
+
+    private void handleBrowse(HttpExchange ex) throws IOException {
+        String query = ex.getRequestURI().getQuery();
+        boolean folderMode = query != null && query.contains("mode=folder");
+        boolean saveMode = query != null && query.contains("mode=save");
+        final String[] selectedPath = new String[1];
+
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                JFrame parent = new JFrame();
+                parent.setAlwaysOnTop(true);
+                parent.setUndecorated(true);
+                parent.setLocationRelativeTo(null);
+                try {
+                    JFileChooser chooser = new JFileChooser();
+                    if (folderMode) {
+                        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+                        chooser.setDialogTitle("Select Folder");
+                    } else {
+                        chooser.setDialogTitle(saveMode ? "Select Output File" : "Select File");
+                    }
+                    int result = saveMode ? chooser.showSaveDialog(parent) : chooser.showOpenDialog(parent);
+                    if (result == JFileChooser.APPROVE_OPTION && chooser.getSelectedFile() != null) {
+                        selectedPath[0] = chooser.getSelectedFile().getAbsolutePath();
+                    }
+                } finally {
+                    parent.dispose();
+                }
+            });
+        } catch (Exception e) {
+            sendJson(ex, 500, "{\"ok\":false,\"message\":\"Could not open file picker: " + esc(e.getMessage()) + "\"}");
+            return;
+        }
+
+        if (selectedPath[0] != null) {
+            sendJson(ex, 200, "{\"ok\":true,\"path\":\"" + esc(selectedPath[0]) + "\"}");
+        } else {
+            sendJson(ex, 200, "{\"ok\":false,\"cancelled\":true}");
         }
     }
 
@@ -131,7 +175,7 @@ public class WebUI {
                 if (w.isSuccess()) {
                     history.add(new OperationRecord(type, w.getInput().getPath(),
                             w.getOutput().getPath(), w.getFileSizeBytes(),
-                            "Thread: " + w.getName()));
+                            "Thread: " + w.getName(), w.getPreviousBytes()));
                 }
                 if (i > 0) items.append(",");
                 items.append("{")
@@ -162,15 +206,12 @@ public class WebUI {
         String expected = form.getOrDefault("expectedHash", "").trim();
 
         try {
-            Long size = file.length();
             String actual = verifier.computeSha256(file);
             if (expected.isEmpty()) {
-                history.add(new OperationRecord(OperationType.VERIFY, file.getPath(), "", size, "SHA-256: " + actual));
                 sendJson(ex, 200, "{\"ok\":true,\"sha256\":\"" + esc(actual) + "\",\"message\":\"SHA-256 computed.\"}");
             } else {
                 boolean match = verifier.verifySha256(file, expected);
                 String status = match ? "MATCH (Integrity Verified)" : "MISMATCH (File Modified or Wrong Hash)";
-                history.add(new OperationRecord(OperationType.VERIFY, file.getPath(), "", size, status));
                 sendJson(ex, 200, "{\"ok\":true,\"match\":" + match + ",\"sha256\":\"" + esc(actual)
                         + "\",\"message\":\"" + esc(status) + "\"}");
             }

@@ -1,4 +1,4 @@
-# **PRACTICAL COMPONENT OF IPCC**
+# **PROBLEM STATEMENTS**
 
 1\. Develop a Java program to add two matrices of suitable order N.
 

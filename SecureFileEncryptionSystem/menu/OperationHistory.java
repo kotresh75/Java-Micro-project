@@ -8,8 +8,8 @@ import java.util.Stack;
 
 /**
  * Java Concepts Used:
- * - Stack [IPCC #2]: Uses java.util.Stack (LIFO) for session history and Undo (push/pop).
- * - Wrapper Classes & Autoboxing/Unboxing [IPCC #10]: Returns Integer size and Long total bytes.
+ * - Stack [Problem Statement #2]: Uses java.util.Stack (LIFO) for session history and Undo (push/pop).
+ * - Wrapper Classes & Autoboxing/Unboxing [Problem Statement #10]: Returns Integer size and Long total bytes.
  */
 public class OperationHistory {
     private final Stack<OperationRecord> stack = new Stack<>();

@@ -9,11 +9,11 @@ import java.util.Scanner;
  * Java Concepts Used:
  * - Menu-Driven Console Program (Scanner, while loop, switch).
  * - File Handling (java.io.File) & Arrays (File[]).
- * - Polymorphism [IPCC #4]: Uses CryptoOperation reference for FileEncryptor and FileDecryptor.
- * - Enumeration valueOf() [IPCC #9]: Converts operation string to OperationType enum.
- * - Stack [IPCC #2] & Wrapper Classes [IPCC #10]: OperationHistory + Integer/Long wrappers.
- * - Multithreading [IPCC #8]: Batch option runs BatchCryptoThread workers concurrently.
- * - Exception Handling [IPCC #7]: try-catch-finally with custom CryptoException & InvalidPasswordException.
+ * - Polymorphism [Problem Statement #4]: Uses CryptoOperation reference for FileEncryptor and FileDecryptor.
+ * - Enumeration valueOf() [Problem Statement #9]: Converts operation string to OperationType enum.
+ * - Stack [Problem Statement #2] & Wrapper Classes [Problem Statement #10]: OperationHistory + Integer/Long wrappers.
+ * - Multithreading [Problem Statement #8]: Batch option runs BatchCryptoThread workers concurrently.
+ * - Exception Handling [Problem Statement #7]: try-catch-finally with custom CryptoException & InvalidPasswordException.
  */
 public class Main {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -44,7 +44,7 @@ public class Main {
             System.out.println("8. Exit");
             System.out.print("Enter your choice: ");
 
-            Integer choice = parseInteger(scanner.nextLine().trim()); // IPCC #10: Integer wrapper
+            Integer choice = parseInteger(scanner.nextLine().trim()); // Problem Statement #10: Integer wrapper
             if (choice == null) {
                 System.out.println("Invalid input. Please enter a number (1-8).");
                 continue;
@@ -97,7 +97,7 @@ public class Main {
                 }
             }
 
-            OperationType type = OperationType.valueOf(opName); // IPCC #9: enum valueOf()
+            OperationType type = OperationType.valueOf(opName); // Problem Statement #9: enum valueOf()
             CryptoOperation operation;
             if (type == OperationType.ENCRYPT) {
                 operation = new FileEncryptor();
@@ -146,7 +146,8 @@ public class Main {
                         + " (" + w.getDurationMs() + " ms) - " + w.getMessage());
                 if (w.isSuccess()) {
                     history.add(new OperationRecord(type, w.getInput().getPath(),
-                            w.getOutput().getPath(), w.getFileSizeBytes(), "Thread: " + w.getName()));
+                            w.getOutput().getPath(), w.getFileSizeBytes(),
+                            "Thread: " + w.getName(), w.getPreviousBytes()));
                 }
             }
         } catch (IOException e) {
@@ -167,15 +168,12 @@ public class Main {
         String expected = scanner.nextLine().trim();
 
         try {
-            Long size = file.length();
             if (expected.isEmpty()) {
                 String hash = verifier.computeSha256(file);
-                history.add(new OperationRecord(OperationType.VERIFY, file.getPath(), "", size, "SHA-256: " + hash));
                 System.out.println("SHA-256: " + hash);
             } else {
                 boolean match = verifier.verifySha256(file, expected);
                 String status = match ? "MATCH (Integrity Verified)" : "MISMATCH (Modified or Wrong Hash)";
-                history.add(new OperationRecord(OperationType.VERIFY, file.getPath(), "", size, status));
                 System.out.println("Result: " + status);
             }
         } catch (CryptoException | IOException e) {

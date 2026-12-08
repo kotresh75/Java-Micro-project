@@ -230,13 +230,17 @@
 
         <div class="field">
           <label>Input File Path</label>
-          <input id="s-in" placeholder="e.g. /home/kotresh/notes.txt" />
+          <div class="input-group">
+            <input id="s-in" placeholder="Select a file or enter path" />
+            <button type="button" class="btn btn-ghost" onclick="browsePath('s-in', 'file', this)">Select File...</button>
+          </div>
         </div>
 
         <div class="field">
           <label>Output File Path (optional — leave blank to encrypt/decrypt original file)</label>
           <div class="input-group">
-            <input id="s-out" placeholder="Leave blank for in-place, or enter new output path" />
+            <input id="s-out" placeholder="Leave blank for in-place, or select output path" />
+            <button type="button" class="btn btn-ghost" onclick="browsePath('s-out', 'save', this)">Select File...</button>
             <button type="button" class="btn btn-ghost" onclick="suggestOutput()">Auto Path</button>
           </div>
         </div>
@@ -269,7 +273,10 @@
         <div class="grid-2">
           <div class="field">
             <label>Folder Path</label>
-            <input id="f-path" placeholder="e.g. /home/kotresh/my_folder" />
+            <div class="input-group">
+              <input id="f-path" placeholder="Select a folder or enter path" />
+              <button type="button" class="btn btn-ghost" onclick="browsePath('f-path', 'folder', this)">Select Folder...</button>
+            </div>
           </div>
           <div class="field">
             <label>Operation</label>
@@ -310,7 +317,10 @@
 
         <div class="field">
           <label>Target File Path</label>
-          <input id="v-file" placeholder="e.g. /home/kotresh/notes.txt" />
+          <div class="input-group">
+            <input id="v-file" placeholder="Select a file or enter path" />
+            <button type="button" class="btn btn-ghost" onclick="browsePath('v-file', 'file', this)">Select File...</button>
+          </div>
         </div>
 
         <div class="field">
@@ -358,6 +368,22 @@
   </div>
 
   <script>
+    async function browsePath(inputId, mode, btn) {
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Opening...';
+      try {
+        const res = await fetch('/api/browse?mode=' + encodeURIComponent(mode));
+        const r = await res.json();
+        if (r.ok && r.path) {
+          document.getElementById(inputId).value = r.path;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    }
+
     function showTab(id, btn) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));

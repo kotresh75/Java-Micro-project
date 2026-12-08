@@ -7,8 +7,8 @@ import java.util.Arrays;
 
 /**
  * Java Concepts Used:
- * - Classes & Objects [IPCC #3]: Encapsulates key derivation logic.
- * - Exception Handling (try-finally) [IPCC #7]: Clears sensitive key/password data from memory.
+ * - Classes & Objects [Problem Statement #3]: Encapsulates key derivation logic.
+ * - Exception Handling (try-finally) [Problem Statement #7]: Clears sensitive key/password data from memory.
  * - Cryptography (JCA/JCE): PBKDF2WithHmacSHA256 for 256-bit AES key generation.
  */
 public class KeyManager {

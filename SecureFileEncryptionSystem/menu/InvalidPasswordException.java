@@ -1,6 +1,6 @@
 /**
  * Java Concepts Used:
- * - User-Defined Exception Hierarchy [IPCC #7]: Subclasses CryptoException to represent
+ * - User-Defined Exception Hierarchy [Problem Statement #7]: Subclasses CryptoException to represent
  *   wrong password or tampered ciphertext errors.
  */
 public class InvalidPasswordException extends CryptoException {

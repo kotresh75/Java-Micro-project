@@ -8,9 +8,9 @@ import java.security.SecureRandom;
 
 /**
  * Java Concepts Used:
- * - Abstract Class & Inheritance [IPCC #4]: Base class sharing common AES-GCM setup and validation.
- * - Interface Implementation [IPCC #5]: Implements CryptoOperation.
- * - File Handling (java.io.File) & Custom Exception Throwing (throw) [IPCC #7].
+ * - Abstract Class & Inheritance [Problem Statement #4]: Base class sharing common AES-GCM setup and validation.
+ * - Interface Implementation [Problem Statement #5]: Implements CryptoOperation.
+ * - File Handling (java.io.File) & Custom Exception Throwing (throw) [Problem Statement #7].
  */
 public abstract class AbstractCryptoOperation implements CryptoOperation {
     protected static final String TRANSFORMATION = "AES/GCM/NoPadding";

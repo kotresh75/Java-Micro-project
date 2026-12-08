@@ -11,9 +11,9 @@ import java.util.Arrays;
 
 /**
  * Java Concepts Used:
- * - Inheritance [IPCC #4]: Extends AbstractCryptoOperation.
- * - Polymorphism (@Override) [IPCC #4]: Overrides execute() for AES-256-GCM decryption.
- * - Custom Exception Throwing [IPCC #7]: Throws InvalidPasswordException on wrong password/tampered file.
+ * - Inheritance [Problem Statement #4]: Extends AbstractCryptoOperation.
+ * - Polymorphism (@Override) [Problem Statement #4]: Overrides execute() for AES-256-GCM decryption.
+ * - Custom Exception Throwing [Problem Statement #7]: Throws InvalidPasswordException on wrong password/tampered file.
  * - File Handling & Byte Streams: Uses File, FileInputStream, DataInputStream, FileOutputStream.
  */
 public class FileDecryptor extends AbstractCryptoOperation {

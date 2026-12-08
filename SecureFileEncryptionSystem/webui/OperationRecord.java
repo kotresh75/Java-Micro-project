@@ -2,9 +2,9 @@ import java.time.LocalDateTime;
 
 /**
  * Java Concepts Used:
- * - Classes & Objects [IPCC #3]: Stores details of a single file operation.
- * - Enumeration [IPCC #9]: Uses OperationType (ENCRYPT, DECRYPT, VERIFY).
- * - Wrapper Classes & Autoboxing [IPCC #10]: Uses Long wrapper object for file size in bytes.
+ * - Classes & Objects [Problem Statement #3]: Stores details of a single file operation.
+ * - Enumeration [Problem Statement #9]: Uses OperationType (ENCRYPT, DECRYPT, VERIFY).
+ * - Wrapper Classes & Autoboxing [Problem Statement #10]: Uses Long wrapper object for file size in bytes.
  */
 public class OperationRecord {
     private final OperationType type;

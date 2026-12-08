@@ -6,9 +6,9 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * Java Concepts Used:
- * - Classes & Objects [IPCC #3]: Encapsulates SHA-256 file integrity checks.
+ * - Classes & Objects [Problem Statement #3]: Encapsulates SHA-256 file integrity checks.
  * - Byte Streams & File Handling: Reads file bytes using File and FileInputStream.
- * - Exception Handling [IPCC #7]: Throws IOException and custom CryptoException.
+ * - Exception Handling [Problem Statement #7]: Throws IOException and custom CryptoException.
  */
 public class IntegrityVerifier {
     private static final String HASH_ALGORITHM = "SHA-256";

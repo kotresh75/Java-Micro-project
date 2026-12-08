@@ -10,10 +10,10 @@ import java.util.Arrays;
 
 /**
  * Java Concepts Used:
- * - Inheritance [IPCC #4]: Extends AbstractCryptoOperation.
- * - Polymorphism (@Override) [IPCC #4]: Overrides execute() for AES-256-GCM encryption.
+ * - Inheritance [Problem Statement #4]: Extends AbstractCryptoOperation.
+ * - Polymorphism (@Override) [Problem Statement #4]: Overrides execute() for AES-256-GCM encryption.
  * - File Handling & Byte Streams: Uses File, FileInputStream, FileOutputStream, DataOutputStream.
- * - Exception Handling (try-with-resources, try-catch-finally) [IPCC #7].
+ * - Exception Handling (try-with-resources, try-catch-finally) [Problem Statement #7].
  */
 public class FileEncryptor extends AbstractCryptoOperation {
     private final KeyManager keyManager = new KeyManager();

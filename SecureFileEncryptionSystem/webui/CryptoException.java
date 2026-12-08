@@ -1,6 +1,6 @@
 /**
  * Java Concepts Used:
- * - User-Defined (Custom) Exception [IPCC #7]: Extends Exception for application-specific errors.
+ * - User-Defined (Custom) Exception [Problem Statement #7]: Extends Exception for application-specific errors.
  * - Inheritance & super() constructor call.
  */
 public class CryptoException extends Exception {
